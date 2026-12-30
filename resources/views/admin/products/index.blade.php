@@ -531,7 +531,7 @@
 
                             <td>
                                 @if($product->gambar)
-                                    <img src="{{ asset('storage/' . $product->gambar) }}" alt="{{ $product->nama_sepatu }}"
+                                    <img src="{{ Storage::disk(config('filesystems.uploads_disk'))->url($product->gambar) }}" alt="{{ $product->nama_sepatu }}"
                                         class="product-image">
                                 @else
                                     <div class="empty-image" aria-label="Foto belum tersedia">

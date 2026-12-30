@@ -75,12 +75,15 @@ class AdminProductController extends Controller
             case 'oldest':
                 $query->orderBy('id_produk');
                 break;
+
             case 'price_asc':
                 $query->orderBy('harga')->orderByDesc('id_produk');
                 break;
+
             case 'price_desc':
                 $query->orderByDesc('harga')->orderByDesc('id_produk');
                 break;
+
             default:
                 $query->orderByDesc('id_produk');
                 break;
@@ -121,12 +124,15 @@ class AdminProductController extends Controller
                 'required',
                 'image',
                 'mimes:jpg,jpeg,png,webp',
-                'max:2048'
+                'max:4096'
             ],
         ]);
 
+        // Menggunakan disk sesuai konfigurasi
+        $disk = config('filesystems.uploads_disk');
+
         $gambar = $request->file('gambar')
-            ->store('products', 'public');
+            ->store('products', $disk);
 
         if (!$gambar) {
             return back()->withInput()
@@ -181,7 +187,7 @@ class AdminProductController extends Controller
                 'nullable',
                 'image',
                 'mimes:jpg,jpeg,png,webp',
-                'max:2048'
+                'max:4096'
             ],
         ]);
 
@@ -190,12 +196,14 @@ class AdminProductController extends Controller
             $product->id_produk
         );
 
+        $disk = config('filesystems.uploads_disk');
+
         $gambarLama = $product->gambar;
         $gambarBaru = $gambarLama;
 
         if ($request->hasFile('gambar')) {
             $gambarBaru = $request->file('gambar')
-                ->store('products', 'public');
+                ->store('products', $disk);
 
             if (!$gambarBaru) {
                 return back()->withInput()
@@ -215,12 +223,13 @@ class AdminProductController extends Controller
             'gambar' => $gambarBaru,
         ]);
 
+        // Hapus gambar lama jika gambar berhasil diganti
         if (
             $request->hasFile('gambar') &&
             $gambarLama &&
             $gambarLama !== $gambarBaru
         ) {
-            Storage::disk('public')->delete($gambarLama);
+            Storage::disk($disk)->delete($gambarLama);
         }
 
         return redirect()->route('admin.products.index')
@@ -239,8 +248,10 @@ class AdminProductController extends Controller
             );
         }
 
+        $disk = config('filesystems.uploads_disk');
+
         if ($product->gambar) {
-            Storage::disk('public')->delete($product->gambar);
+            Storage::disk($disk)->delete($product->gambar);
         }
 
         $product->delete();

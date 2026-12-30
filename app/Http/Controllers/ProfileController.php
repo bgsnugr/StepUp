@@ -111,7 +111,7 @@ class ProfileController extends Controller
             );
 
             foreach ($identityErrors as $field => $message) {
-                if (! $validator->errors()->has($field)) {
+                if (!$validator->errors()->has($field)) {
                     $validator->errors()->add($field, $message);
                 }
             }
@@ -124,7 +124,10 @@ class ProfileController extends Controller
 
         if ($request->hasFile('foto_profil')) {
             $fotoBaru = $request->file('foto_profil')
-                ->store('profile', 'public');
+                ->store(
+                    'profile',
+                    config('filesystems.uploads_disk')
+                );
 
             $validated['foto_profil'] = $fotoBaru;
         }
@@ -133,7 +136,8 @@ class ProfileController extends Controller
             $user->update($validated);
         } catch (UniqueConstraintViolationException $exception) {
             if ($fotoBaru !== null) {
-                Storage::disk('public')->delete($fotoBaru);
+                Storage::disk(config('filesystems.uploads_disk'))
+                    ->delete($fotoBaru);
             }
 
             $identityErrors = CustomerIdentity::duplicateMessages(
@@ -149,7 +153,8 @@ class ProfileController extends Controller
         }
 
         if ($fotoBaru !== null && $fotoLama) {
-            Storage::disk('public')->delete($fotoLama);
+            Storage::disk(config('filesystems.uploads_disk'))
+                ->delete($fotoLama);
         }
 
         return back()->with(
@@ -176,11 +181,11 @@ class ProfileController extends Controller
 
             'is_utama' => ['nullable', 'boolean'],
         ]);
+
         $user = Auth::user();
 
         DB::transaction(function () use ($validated, $user) {
-
-            $belumPunyaAlamat = ! $user->alamatPengiriman()->exists();
+            $belumPunyaAlamat = !$user->alamatPengiriman()->exists();
 
             $jadikanUtama = (bool) ($validated['is_utama'] ?? false);
 
@@ -236,7 +241,6 @@ class ProfileController extends Controller
         $user = Auth::user();
 
         DB::transaction(function () use ($validated, $user, $id) {
-
             $alamat = $user->alamatPengiriman()
                 ->where('id_alamat', $id)
                 ->lockForUpdate()
@@ -297,7 +301,6 @@ class ProfileController extends Controller
         $user = Auth::user();
 
         DB::transaction(function () use ($user, $id) {
-
             $alamat = $user->alamatPengiriman()
                 ->where('id_alamat', $id)
                 ->lockForUpdate()
@@ -308,21 +311,17 @@ class ProfileController extends Controller
             $alamat->delete();
 
             if ($alamatUtama) {
-
                 $alamatPengganti = $user->alamatPengiriman()
                     ->latest('created_at')
                     ->first();
 
                 if ($alamatPengganti) {
-
                     $alamatPengganti->update([
                         'is_utama' => true,
                     ]);
 
                     $this->syncPrimaryAddress($user, $alamatPengganti);
-
                 } else {
-
                     $user->update([
                         'alamat' => null,
                         'no_hp' => null,
@@ -355,7 +354,6 @@ class ProfileController extends Controller
             ],
         ], [
             'password_lama.current_password' => 'Password lama yang kamu masukkan tidak sesuai.',
-
             'password_baru.confirmed' => 'Konfirmasi password baru tidak sama.',
         ]);
 
@@ -377,6 +375,7 @@ class ProfileController extends Controller
         $identity = [
             'no_hp' => CustomerIdentity::normalizePhone($alamat->no_hp),
         ];
+
         $identityErrors = CustomerIdentity::duplicateMessages(
             $identity,
             $user->getKey()
@@ -388,11 +387,11 @@ class ProfileController extends Controller
 
         try {
             $user->update([
-                'alamat' => $alamat->alamat_lengkap.', '.
-                    $alamat->desa.', '.
-                    $alamat->kecamatan.', '.
-                    $alamat->kota.', '.
-                    $alamat->provinsi.' '.
+                'alamat' => $alamat->alamat_lengkap . ', ' .
+                    $alamat->desa . ', ' .
+                    $alamat->kecamatan . ', ' .
+                    $alamat->kota . ', ' .
+                    $alamat->provinsi . ' ' .
                     $alamat->kode_pos,
 
                 'no_hp' => $identity['no_hp'],

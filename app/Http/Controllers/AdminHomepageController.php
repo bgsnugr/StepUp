@@ -22,18 +22,22 @@ class AdminHomepageController extends Controller
             ->orderByDesc('created_at')
             ->orderByDesc('id_produk')
             ->get();
+
         $heroBanner = HomepageBanner::query()
             ->where('placement', 'hero')
             ->orderBy('id_banner')
             ->first();
+
         $promotionBanners = HomepageBanner::query()
             ->where('placement', 'promotion')
             ->orderBy('sort_order')
             ->orderBy('id_banner')
             ->get();
+
         $sections = HomepageSection::query()
             ->get()
             ->keyBy('section_key');
+
         $sectionProductSettings = HomepageSectionProduct::query()
             ->get()
             ->keyBy(fn (HomepageSectionProduct $item) => $item->id_section
@@ -136,13 +140,16 @@ class AdminHomepageController extends Controller
             ->where('placement', 'hero')
             ->orderBy('id_banner')
             ->first();
+
         $promotionBanners = HomepageBanner::query()
             ->where('placement', 'promotion')
             ->get()
             ->keyBy('id_banner');
+
         $promotions = $validated['promotions'] ?? [];
         $promotionIds = [];
         $heroData = $validated['hero'] ?? [];
+
         $heroTitle = array_key_exists('title', $heroData)
             ? $heroData['title']
             : $hero?->title;
@@ -165,6 +172,7 @@ class AdminHomepageController extends Controller
 
         $heroImageIsBeingRemoved = (bool) ($validated['hero']['remove_image'] ?? false)
             && ! $request->hasFile('hero.image');
+
         $heroHasImage = $request->hasFile('hero.image')
             || ($hero?->image_path && ! $heroImageIsBeingRemoved);
 
@@ -184,9 +192,12 @@ class AdminHomepageController extends Controller
             $existing = ! empty($promotion['id'])
                 ? $promotionBanners->get((int) $promotion['id'])
                 : null;
+
             $active = (bool) ($promotion['is_active'] ?? false);
+
             $hasImage = $request->hasFile("promotions.{$index}.image")
                 || (bool) ($existing?->image_path);
+
             $title = array_key_exists('title', $promotion)
                 ? $promotion['title']
                 : $existing?->title;
@@ -215,6 +226,7 @@ class AdminHomepageController extends Controller
                     $request->file('hero.image'),
                     $newImagePaths
                 );
+
                 if ($hero?->image_path) {
                     $obsoleteImagePaths[] = $hero->image_path;
                 }
@@ -222,14 +234,17 @@ class AdminHomepageController extends Controller
                 if ($hero?->image_path) {
                     $obsoleteImagePaths[] = $hero->image_path;
                 }
+
                 $heroImagePath = null;
             }
 
             $promotionData = [];
+
             foreach ($promotions as $index => $promotion) {
                 $existing = ! empty($promotion['id'])
                     ? $promotionBanners->get((int) $promotion['id'])
                     : null;
+
                 $imagePath = $existing?->image_path;
 
                 if ($request->hasFile("promotions.{$index}.image")) {
@@ -237,6 +252,7 @@ class AdminHomepageController extends Controller
                         $request->file("promotions.{$index}.image"),
                         $newImagePaths
                     );
+
                     if ($existing?->image_path) {
                         $obsoleteImagePaths[] = $existing->image_path;
                     }
@@ -340,6 +356,7 @@ class AdminHomepageController extends Controller
 
                 foreach (['featured', 'arrivals'] as $sectionKey) {
                     $sectionData = $validated['sections'][$sectionKey];
+
                     $section = HomepageSection::where(
                         'section_key',
                         $sectionKey
@@ -364,6 +381,7 @@ class AdminHomepageController extends Controller
                                 ->where('id_section', $section->id_section)
                                 ->where('id_produk', $productId)
                                 ->delete();
+
                             continue;
                         }
 
@@ -382,14 +400,15 @@ class AdminHomepageController extends Controller
             });
         } catch (Throwable $exception) {
             if ($newImagePaths) {
-                Storage::disk('public')->delete($newImagePaths);
+                Storage::disk(config('filesystems.uploads_disk'))
+                    ->delete($newImagePaths);
             }
 
             throw $exception;
         }
 
         foreach (array_unique($obsoleteImagePaths) as $path) {
-            if (! Storage::disk('public')->delete($path)) {
+            if (! Storage::disk(config('filesystems.uploads_disk'))->delete($path)) {
                 Log::warning('Unable to delete replaced homepage banner image.', [
                     'path' => $path,
                 ]);
@@ -403,7 +422,10 @@ class AdminHomepageController extends Controller
 
     private function storeBannerImage($file, array &$newImagePaths): string
     {
-        $path = $file->store('homepage/banners', 'public');
+        $path = $file->store(
+            'homepage/banners',
+            config('filesystems.uploads_disk')
+        );
 
         if (! is_string($path) || $path === '') {
             throw new RuntimeException('Gambar banner gagal disimpan.');

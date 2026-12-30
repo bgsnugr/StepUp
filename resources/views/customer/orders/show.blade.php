@@ -219,7 +219,7 @@
 
                     @if($detail->produk && $detail->produk->gambar)
                         <img
-                            src="{{ asset('storage/' . $detail->produk->gambar) }}"
+                            src="{{ Storage::disk(config('filesystems.uploads_disk'))->url($detail->produk->gambar) }}"
                             alt="{{ $detail->produk->nama_sepatu }}"
                             class="product-image">
                     @else

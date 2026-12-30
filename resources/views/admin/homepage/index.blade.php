@@ -80,7 +80,7 @@
                         <input id="heroImage" type="file" class="form-control"
                             name="hero[image]" accept=".jpg,.jpeg,.png,.webp"
                             data-hero-image
-                            data-existing-image="{{ $heroBanner?->image_path ? asset('storage/' . $heroBanner->image_path) : '' }}">
+                            data-existing-image="{{ $heroBanner?->image_path ? Storage::disk(config('filesystems.uploads_disk'))->url($heroBanner->image_path) : '' }}">
                         @if($heroBanner?->image_path)
                             <div class="form-text">Gambar tersimpan. Unggah gambar baru untuk menggantinya.</div>
                         @endif
@@ -177,7 +177,7 @@
                                     <input type="file" class="form-control"
                                         name="promotions[{{ $index }}][image]"
                                         accept=".jpg,.jpeg,.png,.webp" data-promo-image
-                                        data-existing-image="{{ $promotion->image_path ? asset('storage/' . $promotion->image_path) : '' }}">
+                                        data-existing-image="{{ $promotion->image_path ? Storage::disk(config('filesystems.uploads_disk'))->url($promotion->image_path) : '' }}">
                                     @if($promotion->image_path)
                                         <div class="form-text">Gambar tersimpan. Unggah untuk menggantinya.</div>
                                     @endif
@@ -337,7 +337,7 @@
                                     data-product-name="{{ $product->nama_sepatu }}"
                                     data-product-brand="{{ $product->merk->nama_merk ?? '' }}"
                                     data-product-price="{{ $product->harga }}"
-                                    data-product-image="{{ $product->gambar ? asset('storage/' . $product->gambar) : '' }}">
+                                    data-product-image="{{ $product->gambar ? Storage::disk(config('filesystems.uploads_disk'))->url($product->gambar) : '' }}">
                                     <label class="homepage-product-select">
                                         <input type="checkbox" class="form-check-input"
                                             name="sections[{{ $sectionKey }}][products][{{ $product->id_produk }}][selected]"
@@ -345,7 +345,7 @@
                                             @checked($setting !== null)>
                                         <span class="homepage-product-image">
                                             @if($product->gambar)
-                                                <img src="{{ asset('storage/' . $product->gambar) }}"
+                                                <img src="{{ Storage::disk(config('filesystems.uploads_disk'))->url($product->gambar) }}"
                                                     alt="{{ $product->nama_sepatu }}">
                                             @else
                                                 <i class="bi bi-image text-secondary"></i>

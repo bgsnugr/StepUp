@@ -286,7 +286,7 @@
 
                                     @if($product->gambar)
                                         <img
-                                            src="{{ asset('storage/' . $product->gambar) }}"
+                                            src="{{ Storage::disk(config('filesystems.uploads_disk'))->url($product->gambar) }}"
                                             class="product-image"
                                             alt="{{ $product->nama_sepatu }}"
                                             onerror="this.style.display='none'"

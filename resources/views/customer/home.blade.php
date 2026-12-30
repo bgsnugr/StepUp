@@ -15,7 +15,7 @@
             ? $heroBanner->description
             : 'Temukan sepatu pilihan dengan desain, kualitas, dan kenyamanan untuk setiap langkah.';
         $heroImage = filled($heroBanner?->image_path)
-            ? asset('storage/' . $heroBanner->image_path)
+            ? Storage::disk(config('filesystems.uploads_disk'))->url($heroBanner->image_path)
             : asset('images/banner/Puma Pink.jpeg');
         $heroButtonText = filled($heroBanner?->button_text)
             ? $heroBanner->button_text
@@ -120,7 +120,7 @@
                                 >
                                     <img
                                         src="{{ $product->gambar
-                                            ? asset('storage/' . $product->gambar)
+                                            ? Storage::disk(config('filesystems.uploads_disk'))->url($product->gambar)
                                             : asset('images/products/Adidas Putih.jpeg') }}"
                                         alt="{{ $product->nama_sepatu }}"
                                         loading="lazy"
@@ -159,7 +159,7 @@
                 <article class="row g-0 align-items-stretch home-promo">
                     <div class="col-lg-6 home-promo__image">
                         <img
-                            src="{{ asset('storage/' . $banner->image_path) }}"
+                            src="{{ Storage::disk(config('filesystems.uploads_disk'))->url($banner->image_path) }}"
                             alt="{{ $banner->title }}"
                             loading="lazy"
                         >
@@ -226,7 +226,7 @@
                                 >
                                     <img
                                         src="{{ $product->gambar
-                                            ? asset('storage/' . $product->gambar)
+                                            ? Storage::disk(config('filesystems.uploads_disk'))->url($product->gambar)
                                             : asset('images/products/Adidas Putih.jpeg') }}"
                                         alt="{{ $product->nama_sepatu }}"
                                         loading="lazy"

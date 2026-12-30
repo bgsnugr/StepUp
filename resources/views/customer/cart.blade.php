@@ -150,7 +150,7 @@
 
                                 <img
                                     src="{{ !empty($item['image'])
-                                        ? asset('storage/' . $item['image'])
+                                        ? Storage::disk(config('filesystems.uploads_disk'))->url($item['image'])
                                         : asset('images/placeholder.jpg') }}"
                                     alt="{{ $item['name'] }}"
                                     class="cart-image"
