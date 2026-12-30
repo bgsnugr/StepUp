@@ -122,7 +122,12 @@ class ProfileController extends Controller
 
         $fotoLama = $user->foto_profil;
         $fotoBaru = null;
-
+        Log::info('Profile photo upload diagnostic', [
+            'has_file' => $request->hasFile('foto_profil'),
+            'file_valid' => $request->file('foto_profil')?->isValid(),
+            'content_length' => $request->server('CONTENT_LENGTH'),
+            'disk' => config('filesystems.uploads_disk'),
+        ]);
         if ($request->hasFile('foto_profil')) {
             $disk = config('filesystems.uploads_disk');
             $directory = $this->profileUploadDirectory($disk);
@@ -142,7 +147,7 @@ class ProfileController extends Controller
             if ($fotoBaru !== null) {
                 $disk = config('filesystems.uploads_disk');
 
-                if (! Storage::disk($disk)->delete($fotoBaru)) {
+                if (!Storage::disk($disk)->delete($fotoBaru)) {
                     Log::warning(
                         'Unable to delete uploaded profile photo after update failure.',
                         [
@@ -172,7 +177,7 @@ class ProfileController extends Controller
                 $disk
             );
 
-            if (! Storage::disk($disk)->delete($oldPath)) {
+            if (!Storage::disk($disk)->delete($oldPath)) {
                 Log::warning(
                     'Unable to delete replaced profile photo.',
                     [
@@ -192,7 +197,7 @@ class ProfileController extends Controller
     private function profileUploadDirectory(string $disk): string
     {
         $driver = config(
-            'filesystems.disks.'.$disk.'.driver',
+            'filesystems.disks.' . $disk . '.driver',
             'local'
         );
 
@@ -206,7 +211,7 @@ class ProfileController extends Controller
         string $disk
     ): string {
         $driver = config(
-            'filesystems.disks.'.$disk.'.driver',
+            'filesystems.disks.' . $disk . '.driver',
             'local'
         );
         $prefix = 'storage/app/public/';
@@ -215,7 +220,7 @@ class ProfileController extends Controller
         if ($driver === 's3') {
             return str_starts_with($path, $prefix)
                 ? $path
-                : $prefix.$path;
+                : $prefix . $path;
         }
 
         return str_starts_with($path, $prefix)
