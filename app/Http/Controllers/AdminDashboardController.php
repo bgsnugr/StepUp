@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ProdukSepatu;
 use App\Support\UtcOrderDate;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -166,18 +167,18 @@ class AdminDashboardController extends Controller
             ->limit(6)
             ->get();
 
-        $produkTerlaris = DB::table('detail_pesanan')
+        $produkTerlaris = ProdukSepatu::query()
+            ->join(
+                'detail_pesanan',
+                'produk_sepatu.id_produk',
+                '=',
+                'detail_pesanan.id_produk'
+            )
             ->join(
                 'pesanan',
                 'detail_pesanan.id_pesanan',
                 '=',
                 'pesanan.id_pesanan'
-            )
-            ->join(
-                'produk_sepatu',
-                'detail_pesanan.id_produk',
-                '=',
-                'produk_sepatu.id_produk'
             )
             ->where('pesanan.status_bayar', 'Lunas')
             ->where('pesanan.status_pengiriman', '!=', 'Dibatalkan')

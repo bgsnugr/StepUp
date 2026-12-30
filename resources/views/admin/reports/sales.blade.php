@@ -223,7 +223,7 @@
                                 <div class="d-flex align-items-center gap-2">
                                     @if($product->gambar)
                                         <img
-                                            src="{{ Storage::disk(config('filesystems.uploads_disk'))->url($product->gambar) }}"
+                                            src="{{ $product->gambar_url }}"
                                             alt="{{ $product->nama_sepatu }}"
                                             class="sales-report-product-image"
                                         >

@@ -86,7 +86,7 @@
             <div class="col-lg-6">
                 <div class="detail-image">
                     <img src="{{ $product->gambar
-        ? Storage::disk(config('filesystems.uploads_disk'))->url($product->gambar)
+        ? $product->gambar_url
         : asset('images/placeholder.jpg') }}" alt="{{ $product->nama_sepatu }}">
                 </div>
             </div>

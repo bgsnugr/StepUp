@@ -120,7 +120,7 @@
                                 >
                                     <img
                                         src="{{ $product->gambar
-                                            ? Storage::disk(config('filesystems.uploads_disk'))->url($product->gambar)
+                                            ? $product->gambar_url
                                             : asset('images/products/Adidas Putih.jpeg') }}"
                                         alt="{{ $product->nama_sepatu }}"
                                         loading="lazy"
@@ -226,7 +226,7 @@
                                 >
                                     <img
                                         src="{{ $product->gambar
-                                            ? Storage::disk(config('filesystems.uploads_disk'))->url($product->gambar)
+                                            ? $product->gambar_url
                                             : asset('images/products/Adidas Putih.jpeg') }}"
                                         alt="{{ $product->nama_sepatu }}"
                                         loading="lazy"

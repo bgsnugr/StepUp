@@ -337,7 +337,7 @@
                                     data-product-name="{{ $product->nama_sepatu }}"
                                     data-product-brand="{{ $product->merk->nama_merk ?? '' }}"
                                     data-product-price="{{ $product->harga }}"
-                                    data-product-image="{{ $product->gambar ? Storage::disk(config('filesystems.uploads_disk'))->url($product->gambar) : '' }}">
+                                    data-product-image="{{ $product->gambar ? $product->gambar_url : '' }}">
                                     <label class="homepage-product-select">
                                         <input type="checkbox" class="form-check-input"
                                             name="sections[{{ $sectionKey }}][products][{{ $product->id_produk }}][selected]"
@@ -345,7 +345,7 @@
                                             @checked($setting !== null)>
                                         <span class="homepage-product-image">
                                             @if($product->gambar)
-                                                <img src="{{ Storage::disk(config('filesystems.uploads_disk'))->url($product->gambar) }}"
+                                                <img src="{{ $product->gambar_url }}"
                                                     alt="{{ $product->nama_sepatu }}">
                                             @else
                                                 <i class="bi bi-image text-secondary"></i>

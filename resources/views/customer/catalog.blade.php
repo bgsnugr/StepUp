@@ -197,7 +197,7 @@
 
                                 <img
                                     src="{{ $product->gambar
-                                        ? Storage::disk(config('filesystems.uploads_disk'))->url($product->gambar)
+                                        ? $product->gambar_url
                                         : asset('images/placeholder.jpg') }}"
                                     alt="{{ $product->nama_sepatu }}"
                                 >
