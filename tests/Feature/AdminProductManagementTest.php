@@ -137,6 +137,81 @@ class AdminProductManagementTest extends TestCase
         Storage::disk('public')->assertMissing($product->gambar);
     }
 
+    public function test_s3_product_upload_uses_legacy_storage_prefix(): void
+    {
+        config()->set('filesystems.uploads_disk', 's3');
+        config()->set('filesystems.disks.s3.driver', 's3');
+        Storage::fake('s3');
+
+        $fields = [
+            'id_merk' => $this->merk->id_merk,
+            'nama_sepatu' => 'Supabase Daily',
+            'ukuran' => '42',
+            'warna' => 'Putih',
+            'harga' => 299000,
+            'stok' => 5,
+            'deskripsi' => 'Sepatu Supabase',
+        ];
+
+        $this->post(route('admin.products.store'), $fields + [
+            'gambar' => UploadedFile::fake()->image('supabase-daily.jpg'),
+        ])->assertRedirect(route('admin.products.index'));
+
+        $product = ProdukSepatu::query()
+            ->where('nama_sepatu', 'Supabase Daily')
+            ->firstOrFail();
+
+        $this->assertStringStartsWith(
+            'storage/app/public/products/',
+            $product->gambar
+        );
+        Storage::disk('s3')->assertExists($product->gambar);
+    }
+
+    public function test_s3_product_update_deletes_raw_old_object_path(): void
+    {
+        config()->set('filesystems.uploads_disk', 's3');
+        config()->set('filesystems.disks.s3.driver', 's3');
+        Storage::fake('s3');
+        Storage::disk('s3')->put(
+            'storage/app/public/products/old.jpg',
+            'old-photo'
+        );
+
+        $product = ProdukSepatu::create([
+            'id_merk' => $this->merk->id_merk,
+            'id_admin' => $this->admin->id_admin,
+            'nama_sepatu' => 'Supabase Update',
+            'ukuran' => '42',
+            'warna' => 'Hitam',
+            'harga' => 300000,
+            'stok' => 5,
+            'slug' => 'supabase-update',
+            'gambar' => 'products/old.jpg',
+        ]);
+
+        $this->put(route('admin.products.update', $product->id_produk), [
+            'id_merk' => $this->merk->id_merk,
+            'nama_sepatu' => 'Supabase Update',
+            'ukuran' => '42',
+            'warna' => 'Hitam',
+            'harga' => 300000,
+            'stok' => 5,
+            'deskripsi' => null,
+            'gambar' => UploadedFile::fake()->image('new.jpg'),
+        ])->assertRedirect(route('admin.products.index'));
+
+        Storage::disk('s3')->assertMissing(
+            'storage/app/public/products/old.jpg'
+        );
+        $product->refresh();
+        $this->assertStringStartsWith(
+            'storage/app/public/products/',
+            $product->gambar
+        );
+        Storage::disk('s3')->assertExists($product->gambar);
+    }
+
     private function createProduct(string $name, int $price, int $stock): ProdukSepatu
     {
         return ProdukSepatu::create([

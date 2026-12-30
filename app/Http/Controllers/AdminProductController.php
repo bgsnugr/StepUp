@@ -130,9 +130,10 @@ class AdminProductController extends Controller
 
         // Menggunakan disk sesuai konfigurasi
         $disk = config('filesystems.uploads_disk');
+        $directory = $this->productUploadDirectory($disk);
 
         $gambar = $request->file('gambar')
-            ->store('products', $disk);
+            ->store($directory, $disk);
 
         if (!$gambar) {
             return back()->withInput()
@@ -197,13 +198,14 @@ class AdminProductController extends Controller
         );
 
         $disk = config('filesystems.uploads_disk');
+        $directory = $this->productUploadDirectory($disk);
 
         $gambarLama = $product->gambar;
         $gambarBaru = $gambarLama;
 
         if ($request->hasFile('gambar')) {
             $gambarBaru = $request->file('gambar')
-                ->store('products', $disk);
+                ->store($directory, $disk);
 
             if (!$gambarBaru) {
                 return back()->withInput()
@@ -229,7 +231,12 @@ class AdminProductController extends Controller
             $gambarLama &&
             $gambarLama !== $gambarBaru
         ) {
-            Storage::disk($disk)->delete($gambarLama);
+            Storage::disk($disk)->delete(
+                $this->normalizeProductPathForDisk(
+                    $gambarLama,
+                    $disk
+                )
+            );
         }
 
         return redirect()->route('admin.products.index')
@@ -251,13 +258,53 @@ class AdminProductController extends Controller
         $disk = config('filesystems.uploads_disk');
 
         if ($product->gambar) {
-            Storage::disk($disk)->delete($product->gambar);
+            Storage::disk($disk)->delete(
+                $this->normalizeProductPathForDisk(
+                    $product->gambar,
+                    $disk
+                )
+            );
         }
 
         $product->delete();
 
         return redirect()->route('admin.products.index')
             ->with('success', 'Produk berhasil dihapus.');
+    }
+
+    // Menentukan folder upload produk sesuai disk
+    private function productUploadDirectory(string $disk): string
+    {
+        $driver = config(
+            'filesystems.disks.'.$disk.'.driver',
+            'local'
+        );
+
+        return $driver === 's3'
+            ? 'storage/app/public/products'
+            : 'products';
+    }
+
+    private function normalizeProductPathForDisk(
+        string $path,
+        string $disk
+    ): string {
+        $driver = config(
+            'filesystems.disks.'.$disk.'.driver',
+            'local'
+        );
+        $prefix = 'storage/app/public/';
+        $path = ltrim($path, '/');
+
+        if ($driver === 's3') {
+            return str_starts_with($path, $prefix)
+                ? $path
+                : $prefix.$path;
+        }
+
+        return str_starts_with($path, $prefix)
+            ? substr($path, strlen($prefix))
+            : $path;
     }
 
     // Membuat slug unik
