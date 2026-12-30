@@ -1,0 +1,222 @@
+.homepage-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 1rem;
+}
+
+.homepage-section-icon {
+    display: inline-flex;
+    width: 2.5rem;
+    height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.6rem;
+    background: #f1f1f1;
+    color: #252525;
+    font-size: 1.1rem;
+}
+
+.homepage-product-list {
+    max-height: 24rem;
+    overflow-y: auto;
+    border: 1px solid #e5e5e5;
+    border-radius: 0.5rem;
+}
+
+.homepage-product-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem;
+    border-bottom: 1px solid #ededed;
+}
+
+.homepage-product-option:last-child {
+    border-bottom: 0;
+}
+
+.homepage-product-select {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.7rem;
+}
+
+.homepage-product-select .form-check-input {
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+.homepage-product-image {
+    display: inline-flex;
+    width: 3rem;
+    height: 3rem;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 0.4rem;
+    background: #f5f5f5;
+}
+
+.homepage-product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.homepage-product-description {
+    display: grid;
+    min-width: 0;
+}
+
+.homepage-product-description strong,
+.homepage-product-description small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.homepage-product-description strong {
+    font-size: 0.85rem;
+}
+
+.homepage-product-description small {
+    color: #707070;
+}
+
+.homepage-product-options {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.homepage-product-options > label:first-child {
+    width: 5.2rem;
+}
+
+.homepage-product-options .form-check {
+    display: grid;
+    justify-items: center;
+    gap: 0.15rem;
+    margin: 0;
+}
+
+.homepage-promo-draft {
+    padding: 1rem;
+    border: 1px solid #e5e5e5;
+    border-radius: 0.5rem;
+}
+
+.homepage-promo-draft + .homepage-promo-draft {
+    margin-top: 1rem;
+}
+
+.homepage-empty-state {
+    padding: 1.25rem;
+    border: 1px dashed #d5d5d5;
+    border-radius: 0.5rem;
+    color: #707070;
+    text-align: center;
+}
+
+.homepage-preview {
+    position: sticky;
+    top: 1rem;
+}
+
+.homepage-preview-hero {
+    position: relative;
+    display: flex;
+    min-height: 12rem;
+    align-items: center;
+    overflow: hidden;
+    margin-bottom: 1rem;
+    border-radius: 0.6rem;
+    background: #f2f2f2;
+}
+
+.homepage-preview-hero-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.homepage-preview-hero-copy {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    padding: 1.5rem;
+    background: linear-gradient(90deg, rgb(255 255 255 / 94%), rgb(255 255 255 / 65%));
+}
+
+.homepage-preview-hero-copy h2 {
+    margin-bottom: 0.5rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.homepage-preview-hero-copy p {
+    margin-bottom: 0.75rem;
+    color: #555;
+    white-space: pre-line;
+}
+
+.homepage-preview-section {
+    margin-top: 1.25rem;
+}
+
+.homepage-preview-promo,
+.homepage-preview-product {
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid #e7e7e7;
+    border-radius: 0.5rem;
+}
+
+.homepage-preview-promo img,
+.homepage-preview-product img {
+    display: block;
+    width: 100%;
+    height: 7rem;
+    object-fit: cover;
+    background: #f3f3f3;
+}
+
+.homepage-preview-promo-copy,
+.homepage-preview-product-copy {
+    padding: 0.65rem;
+}
+
+.homepage-preview-promo-copy h6,
+.homepage-preview-product-copy h6 {
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.homepage-preview-product-copy p {
+    margin-bottom: 0;
+    color: #666;
+    font-size: 0.75rem;
+}
+
+@media (max-width: 575.98px) {
+    .homepage-product-option {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .homepage-product-options {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    .homepage-preview {
+        position: static;
+    }
+}

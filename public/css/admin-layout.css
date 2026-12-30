@@ -1,0 +1,166 @@
+body.admin-shell-body {
+    margin: 0;
+    background: #fff !important;
+    color: #252525;
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+
+.admin-main-content {
+    display: flex;
+    min-height: 100vh;
+    flex-direction: column;
+    background: #fff;
+}
+
+.admin-header {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    display: grid;
+    grid-template-columns: minmax(150px, 1fr) minmax(220px, 360px) auto;
+    align-items: center;
+    gap: 24px;
+    min-height: 78px;
+    padding: 14px 28px;
+    border-bottom: 1px solid #ececec;
+    background: #fff;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 3%);
+}
+
+.admin-header__title {
+    margin: 0;
+    color: #171717;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.admin-header__search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #e5e5e5;
+    border-radius: 7px;
+    background: #f8f8f8;
+    color: #777;
+}
+
+.admin-header__search input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #333;
+    font: inherit;
+    font-size: 12px;
+}
+
+.admin-header__search input::placeholder {
+    color: #929292;
+}
+
+.admin-header__actions,
+.admin-header__profile {
+    display: flex;
+    align-items: center;
+}
+
+.admin-header__actions {
+    gap: 18px;
+}
+
+.admin-header__notification {
+    color: #555;
+    font-size: 19px;
+}
+
+.admin-header__profile {
+    gap: 10px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.admin-header__profile::after {
+    margin-left: 2px;
+}
+
+.admin-header__avatar {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    place-items: center;
+    border: 1px solid #e6e6e6;
+    border-radius: 50%;
+    background: #f3f3f3;
+    color: #333;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.admin-header__identity {
+    display: grid;
+    gap: 2px;
+    max-width: 150px;
+}
+
+.admin-header__identity strong {
+    overflow: hidden;
+    color: #303030;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-header__identity small {
+    color: #858585;
+    font-size: 10px;
+}
+
+.admin-page-content {
+    flex: 1;
+    padding: 26px 28px;
+}
+
+@media (max-width: 991.98px) {
+    .admin-header {
+        padding-left: 68px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .admin-header {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 14px;
+        padding: 14px 16px 14px 68px;
+    }
+
+    .admin-header__title {
+        font-size: 18px;
+    }
+
+    .admin-header__search {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .admin-header__actions {
+        gap: 12px;
+    }
+
+    .admin-header__identity {
+        display: none;
+    }
+
+    .admin-page-content {
+        padding: 20px 16px;
+    }
+}
