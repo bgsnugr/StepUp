@@ -30,15 +30,16 @@ class ProdukSepatu extends Model
             return null;
         }
 
-        $disk = config('filesystems.uploads_disk');
+        $path = ltrim($this->gambar, '/');
 
-        $path = $this->gambar;
-
-        if (!Storage::disk($disk)->exists($path)) {
-            $path = 'storage/app/public/' . ltrim($this->gambar, '/');
+        // Pertahankan struktur folder lama di Supabase.
+        if (!str_starts_with($path, 'storage/app/public/')) {
+            $path = 'storage/app/public/' . $path;
         }
 
-        return Storage::disk($disk)->url($path);
+        return Storage::disk(
+            config('filesystems.uploads_disk', 's3')
+        )->url($path);
     }
 
     public function merk()
@@ -53,6 +54,10 @@ class ProdukSepatu extends Model
 
     public function detailPesanan()
     {
-        return $this->hasMany(DetailPesanan::class, 'id_produk', 'id_produk');
+        return $this->hasMany(
+            DetailPesanan::class,
+            'id_produk',
+            'id_produk'
+        );
     }
 }
