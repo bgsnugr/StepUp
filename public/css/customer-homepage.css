@@ -9,6 +9,16 @@
 .home-hero {
     min-height: 470px;
     background: #f5f5f4;
+    transition: transform 220ms ease;
+    transform-origin: center;
+}
+
+.home-hero-section {
+    overflow: hidden;
+}
+
+.home-hero:hover {
+    transform: scale(1.01);
 }
 
 .home-hero__content {
@@ -129,6 +139,12 @@
     background: #f6f6f5;
     color: #171717;
     text-decoration: none;
+    transition: transform 220ms ease;
+    transform-origin: center;
+}
+
+.home-category-card:hover {
+    transform: scale(1.008);
 }
 
 .home-category-card__image {
@@ -174,6 +190,12 @@
 .home-product-card {
     height: 100%;
     background: #f6f6f5;
+    transition: transform 220ms ease;
+    transform-origin: center;
+}
+
+.home-product-card:hover {
+    transform: scale(1.012);
 }
 
 .home-product-card__image {
@@ -248,11 +270,18 @@
     display: grid;
     gap: 20px;
     margin-top: 78px;
+    overflow: hidden;
 }
 
 .home-promo {
     min-height: 360px;
     background: #f3f3f2;
+    transition: transform 220ms ease;
+    transform-origin: center;
+}
+
+.home-promo:hover {
+    transform: scale(1.008);
 }
 
 .home-promo__image {

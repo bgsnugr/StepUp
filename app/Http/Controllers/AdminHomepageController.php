@@ -34,6 +34,12 @@ class AdminHomepageController extends Controller
             ->orderBy('id_banner')
             ->get();
 
+        $categoryBanners = HomepageBanner::query()
+            ->where('placement', 'category')
+            ->orderBy('sort_order')
+            ->orderBy('id_banner')
+            ->get();
+
         $sections = HomepageSection::query()
             ->get()
             ->keyBy('section_key');
@@ -47,6 +53,7 @@ class AdminHomepageController extends Controller
             'products',
             'heroBanner',
             'promotionBanners',
+            'categoryBanners',
             'sections',
             'sectionProductSettings'
         ));
@@ -91,6 +98,29 @@ class AdminHomepageController extends Controller
             ],
             'promotions.*.is_active' => ['nullable', 'boolean'],
             'promotions.*.sort_order' => [
+                'nullable',
+                'integer',
+                'min:0',
+                'max:99999',
+            ],
+            'categories' => ['nullable', 'array', 'max:12'],
+            'categories.*.id' => ['nullable', 'integer'],
+            'categories.*.title' => ['nullable', 'string', 'max:150'],
+            'categories.*.description' => ['nullable', 'string', 'max:5000'],
+            'categories.*.target_url' => [
+                'nullable',
+                'string',
+                'max:2048',
+                'regex:/^(?:\/(?!\/)|https?:\/\/)/i',
+            ],
+            'categories.*.image' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:5120',
+            ],
+            'categories.*.is_active' => ['nullable', 'boolean'],
+            'categories.*.sort_order' => [
                 'nullable',
                 'integer',
                 'min:0',
@@ -146,7 +176,13 @@ class AdminHomepageController extends Controller
             ->get()
             ->keyBy('id_banner');
 
+        $categoryBanners = HomepageBanner::query()
+            ->where('placement', 'category')
+            ->get()
+            ->keyBy('id_banner');
+
         $promotions = $validated['promotions'] ?? [];
+        $categories = $validated['categories'] ?? [];
         $promotionIds = [];
         $heroData = $validated['hero'] ?? [];
 
@@ -168,6 +204,20 @@ class AdminHomepageController extends Controller
             }
 
             $promotionIds[] = $id;
+        }
+
+        foreach ($categories as $category) {
+            if (empty($category['id'])) {
+                continue;
+            }
+
+            $id = (int) $category['id'];
+
+            if (! $categoryBanners->has($id)) {
+                throw ValidationException::withMessages([
+                    'categories' => 'Kategori yang dipilih tidak valid.',
+                ]);
+            }
         }
 
         $heroImageIsBeingRemoved = (bool) ($validated['hero']['remove_image'] ?? false)
@@ -281,6 +331,44 @@ class AdminHomepageController extends Controller
                 ];
             }
 
+            $categoryData = [];
+
+            foreach ($categories as $index => $category) {
+                $existing = ! empty($category['id'])
+                    ? $categoryBanners->get((int) $category['id'])
+                    : null;
+
+                if (! $existing) {
+                    continue;
+                }
+
+                $imagePath = $existing->image_path;
+
+                if ($request->hasFile("categories.{$index}.image")) {
+                    $imagePath = $this->storeBannerImage(
+                        $request->file("categories.{$index}.image"),
+                        $newImagePaths
+                    );
+
+                    if (
+                        $existing->image_path &&
+                        ! str_starts_with($existing->image_path, 'images/')
+                    ) {
+                        $obsoleteImagePaths[] = $existing->image_path;
+                    }
+                }
+
+                $categoryData[] = [
+                    'id' => $existing->id_banner,
+                    'title' => $category['title'] ?? $existing->title,
+                    'description' => $category['description'] ?? null,
+                    'target_url' => $category['target_url'] ?? null,
+                    'image_path' => $imagePath,
+                    'is_active' => (bool) ($category['is_active'] ?? false),
+                    'sort_order' => (int) ($category['sort_order'] ?? $index),
+                ];
+            }
+
             $retainedPromotionIds = array_values(array_filter(
                 array_column($promotionData, 'id')
             ));
@@ -291,8 +379,10 @@ class AdminHomepageController extends Controller
                 $hero,
                 $heroImagePath,
                 $promotionData,
+                $categoryData,
                 $retainedPromotionIds,
-                $promotionBanners
+                $promotionBanners,
+                $categoryBanners
             ) {
                 $heroAttributes = [
                     'placement' => 'hero',
@@ -332,6 +422,12 @@ class AdminHomepageController extends Controller
                             ...$promotion,
                         ]);
                     }
+                }
+
+                foreach ($categoryData as $category) {
+                    $id = $category['id'];
+                    unset($category['id']);
+                    $categoryBanners->get($id)->update($category);
                 }
 
                 $removedPromotions = HomepageBanner::query()

@@ -23,7 +23,7 @@
         $heroTargetUrl = filled($heroBanner?->target_url)
             ? $heroBanner->target_url
             : route('products.index');
-        $categories = [
+        $fallbackCategories = [
             [
                 'name' => 'Sneakers',
                 'description' => 'Gaya ikonis untuk setiap hari.',
@@ -45,6 +45,9 @@
                 'image' => 'images/products/Spezial Biru.jpeg',
             ],
         ];
+        $categories = $categories->isEmpty()
+            ? collect($fallbackCategories)
+            : $categories;
     @endphp
 
     <main class="home-page">
@@ -79,10 +82,10 @@
             <div class="row g-3 g-lg-4">
                 @foreach ($categories as $category)
                     <div class="col-6 col-lg-3">
-                        <a class="home-category-card" href="{{ route('products.index') }}">
+                        <a class="home-category-card" href="{{ $category['target_url'] ?? route('products.index') }}">
                             <span class="home-category-card__image">
                                 <img
-                                    src="{{ asset($category['image']) }}"
+                                    src="{{ $category['image_url'] ?? asset($category['image']) }}"
                                     alt="{{ $category['name'] }}"
                                     loading="lazy"
                                 >

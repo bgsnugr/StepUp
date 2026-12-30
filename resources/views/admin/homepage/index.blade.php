@@ -112,6 +112,81 @@
 
         <section class="card border-0 shadow-sm mb-4">
             <div class="card-body">
+                <div class="homepage-section-heading">
+                    <span class="homepage-section-icon"><i class="bi bi-grid"></i></span>
+                    <div>
+                        <h5 class="fw-bold mb-1">Temukan Gayamu</h5>
+                        <p class="small text-muted mb-0">Edit judul, deskripsi, URL, gambar, dan urutan kategori.</p>
+                    </div>
+                </div>
+
+                <div class="row g-3 mt-1">
+                    @forelse($categoryBanners as $index => $category)
+                        <div class="col-12">
+                            <article class="homepage-promo-draft">
+                                <input type="hidden" name="categories[{{ $index }}][id]"
+                                    value="{{ $category->id_banner }}">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Nama kategori</label>
+                                        <input type="text" class="form-control" maxlength="150"
+                                            name="categories[{{ $index }}][title]"
+                                            value="{{ old("categories.$index.title", $category->title) }}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">URL tujuan</label>
+                                        <input type="text" class="form-control" maxlength="2048"
+                                            name="categories[{{ $index }}][target_url]"
+                                            value="{{ old("categories.$index.target_url", $category->target_url ?? '/products') }}"
+                                            placeholder="/products atau https://">
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Deskripsi</label>
+                                        <textarea class="form-control" rows="2"
+                                            name="categories[{{ $index }}][description]">{{ old("categories.$index.description", $category->description) }}</textarea>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Gambar kategori</label>
+                                        <input type="file" class="form-control"
+                                            name="categories[{{ $index }}][image]"
+                                            accept=".jpg,.jpeg,.png,.webp"
+                                            data-existing-image="{{ $category->image_path
+                                                ? (str_starts_with($category->image_path, 'images/')
+                                                    ? asset($category->image_path)
+                                                    : Storage::disk(config('filesystems.uploads_disk'))->url($category->image_path))
+                                                : '' }}">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Urutan</label>
+                                        <input type="number" min="0" max="99999" class="form-control"
+                                            name="categories[{{ $index }}][sort_order]"
+                                            value="{{ old("categories.$index.sort_order", $category->sort_order) }}">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="hidden" name="categories[{{ $index }}][is_active]" value="0">
+                                        <div class="form-check form-switch mt-4">
+                                            <input class="form-check-input" type="checkbox"
+                                                name="categories[{{ $index }}][is_active]" value="1"
+                                                @checked(old("categories.$index.is_active", $category->is_active))>
+                                            <label class="form-check-label">Tampilkan</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                    @empty
+                        <div class="col-12">
+                            <div class="homepage-empty-state">
+                                Belum ada kategori. Jalankan migration kategori untuk membuat 4 kategori awal.
+                            </div>
+                        </div>
+                    @endforelse
+                </div>
+            </div>
+        </section>
+
+        <section class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
                     <div class="homepage-section-heading mb-0">
                         <span class="homepage-section-icon"><i class="bi bi-megaphone"></i></span>

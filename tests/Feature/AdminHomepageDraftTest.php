@@ -161,6 +161,51 @@ class AdminHomepageDraftTest extends TestCase
             ->assertSee('Database Shoe Preview');
     }
 
+    public function test_temukan_gayamu_category_can_be_edited_from_admin_cms(): void
+    {
+        $category = HomepageBanner::query()
+            ->where('placement', 'category')
+            ->orderBy('sort_order')
+            ->firstOrFail();
+
+        $this->put(route('admin.homepage.update'), [
+            'categories' => [
+                [
+                    'id' => $category->id_banner,
+                    'title' => 'Sneakers Edited',
+                    'description' => 'Kategori sneaker dari CMS.',
+                    'target_url' => '/products',
+                    'is_active' => '1',
+                    'sort_order' => 0,
+                ],
+            ],
+            'sections' => [
+                'featured' => [
+                    'is_active' => '1',
+                    'product_limit' => 4,
+                ],
+                'arrivals' => [
+                    'is_active' => '1',
+                    'product_limit' => 4,
+                ],
+            ],
+        ])->assertRedirect(route('admin.homepage.index'));
+
+        $this->assertDatabaseHas('homepage_banners', [
+            'id_banner' => $category->id_banner,
+            'placement' => 'category',
+            'title' => 'Sneakers Edited',
+            'description' => 'Kategori sneaker dari CMS.',
+            'target_url' => '/products',
+            'is_active' => true,
+        ]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Sneakers Edited')
+            ->assertSee('Kategori sneaker dari CMS.');
+    }
+
     public function test_customer_header_keeps_guest_search_cart_and_navigation_routes(): void
     {
         Auth::guard('admin')->logout();

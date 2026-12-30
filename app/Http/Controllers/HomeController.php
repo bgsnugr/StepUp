@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\HomepageBanner;
 use App\Models\HomepageSection;
 use App\Models\ProdukSepatu;
+use Illuminate\Support\Facades\Storage;
 
 class HomeController extends Controller
 {
@@ -23,6 +24,30 @@ class HomeController extends Controller
             ->orderBy('sort_order')
             ->orderBy('id_banner')
             ->get();
+
+        $categoryBanners = HomepageBanner::query()
+            ->where('placement', 'category')
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id_banner')
+            ->get();
+
+        $categories = $categoryBanners->map(function (HomepageBanner $category) {
+            $imagePath = $category->image_path;
+            $imageUrl = str_starts_with($imagePath ?? '', 'images/')
+                ? asset($imagePath)
+                : ($imagePath
+                    ? Storage::disk(config('filesystems.uploads_disk'))
+                        ->url($imagePath)
+                    : asset('images/placeholder.jpg'));
+
+            return [
+                'name' => $category->title,
+                'description' => $category->description,
+                'target_url' => $category->target_url ?: route('products.index'),
+                'image_url' => $imageUrl,
+            ];
+        });
 
         $sections = HomepageSection::query()
             ->get()
@@ -74,6 +99,7 @@ class HomeController extends Controller
         return view('customer.home', compact(
             'heroBanner',
             'promotionBanners',
+            'categories',
             'featuredSection',
             'featuredProducts',
             'arrivalsSection',
