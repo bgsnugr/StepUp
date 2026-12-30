@@ -131,15 +131,23 @@ class ProfileController extends Controller
             'disk' => config('filesystems.uploads_disk'),
         ]);
 
+        // Diagnostik konfigurasi S3.
+        Log::info('S3 configuration diagnostic', [
+            'disk' => config('filesystems.uploads_disk'),
+            'driver' => config('filesystems.disks.s3.driver'),
+            'key_loaded' => !empty(config('filesystems.disks.s3.key')),
+            'secret_loaded' => !empty(config('filesystems.disks.s3.secret')),
+            'region_loaded' => !empty(config('filesystems.disks.s3.region')),
+            'bucket_loaded' => !empty(config('filesystems.disks.s3.bucket')),
+            'endpoint_loaded' => !empty(config('filesystems.disks.s3.endpoint')),
+        ]);
+
         if ($request->hasFile('foto_profil')) {
             $disk = config('filesystems.uploads_disk');
             $directory = $this->profileUploadDirectory($disk);
 
             $fotoBaru = $request->file('foto_profil')
-                ->store(
-                    $directory,
-                    $disk
-                );
+                ->store($directory, $disk);
 
             // Diagnostik hasil penyimpanan ke Supabase.
             Log::info('Profile photo storage result', [
