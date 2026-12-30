@@ -61,6 +61,7 @@ class CartController extends Controller
             'brand' => $product->merk->nama_merk,
             'slug' => $product->slug,
             'image' => $product->gambar,
+            'image_url' => $product->gambar_url,
             'price' => $product->harga,
             'size' => $validated['size'],
             'color' => $validated['color'],

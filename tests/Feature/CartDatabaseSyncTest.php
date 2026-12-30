@@ -8,6 +8,7 @@ use App\Models\ProdukSepatu;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class CartDatabaseSyncTest extends TestCase
@@ -155,6 +156,66 @@ class CartDatabaseSyncTest extends TestCase
                 'checkout.metode_bayar',
                 'transfer_bank'
             );
+    }
+
+    public function test_cart_snapshot_provides_product_image_url(): void
+    {
+        $customerId = DB::table('users')->insertGetId([
+            'nama' => 'Cart Image Customer',
+            'email' => 'cart-image@example.test',
+            'password' => 'password',
+            'no_hp' => '081234567893',
+            'alamat' => 'Jl. Cart Image',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $customer = User::query()->findOrFail($customerId);
+
+        $this->actingAs($customer)
+            ->withSession([
+                'cart' => [[
+                    'product_id' => $this->product->id_produk,
+                    'price' => 100000,
+                    'quantity' => 1,
+                    'size' => '42',
+                    'color' => 'Hitam',
+                ]],
+            ])
+            ->get(route('cart.index'))
+            ->assertOk()
+            ->assertSessionHas(
+                'cart.0.image_url',
+                $this->product->gambar_url
+            );
+    }
+
+    public function test_s3_product_image_url_preserves_legacy_storage_prefix(): void
+    {
+        config()->set('filesystems.uploads_disk', 's3');
+        config()->set('filesystems.disks.s3.driver', 's3');
+        Storage::fake('s3');
+
+        $this->product->update([
+            'gambar' => 'products/test.jpg',
+        ]);
+
+        $this->assertSame(
+            Storage::disk('s3')->url(
+                'storage/app/public/products/test.jpg'
+            ),
+            $this->product->fresh()->gambar_url
+        );
+
+        $this->product->update([
+            'gambar' => 'storage/app/public/products/test.jpg',
+        ]);
+
+        $this->assertSame(
+            Storage::disk('s3')->url(
+                'storage/app/public/products/test.jpg'
+            ),
+            $this->product->fresh()->gambar_url
+        );
     }
 
     public function test_checkout_displays_server_error_flash(): void

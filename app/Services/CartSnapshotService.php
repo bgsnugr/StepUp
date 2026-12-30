@@ -38,6 +38,7 @@ class CartSnapshotService
                     ?? 'Merek tidak tersedia';
                 $cart[$key]['slug'] = $product->slug;
                 $cart[$key]['image'] = $product->gambar;
+                $cart[$key]['image_url'] = $product->gambar_url;
                 $cart[$key]['price'] = $product->harga;
 
                 if (! $this->isVariantAvailable(

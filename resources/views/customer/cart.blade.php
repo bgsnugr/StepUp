@@ -149,8 +149,8 @@
                             <div class="col-4 col-md-3">
 
                                 <img
-                                    src="{{ !empty($item['image'])
-                                        ? Storage::disk(config('filesystems.uploads_disk'))->url($item['image'])
+                                    src="{{ !empty($item['image_url'])
+                                        ? $item['image_url']
                                         : asset('images/placeholder.jpg') }}"
                                     alt="{{ $item['name'] }}"
                                     class="cart-image"

@@ -185,8 +185,8 @@
             <div class="d-flex gap-3 mb-3">
 
                 <img
-                    src="{{ !empty($item['image'])
-                        ? Storage::disk(config('filesystems.uploads_disk'))->url($item['image'])
+                    src="{{ !empty($item['image_url'])
+                        ? $item['image_url']
                         : asset('images/placeholder.jpg') }}"
                     alt="{{ $item['name'] }}"
                     class="checkout-product-image"

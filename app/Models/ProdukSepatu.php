@@ -30,16 +30,23 @@ class ProdukSepatu extends Model
             return null;
         }
 
+        $disk = config('filesystems.uploads_disk', 'public');
+        $driver = config(
+            'filesystems.disks.'.$disk.'.driver',
+            'local'
+        );
+        $prefix = 'storage/app/public/';
         $path = ltrim($this->gambar, '/');
 
-        // Pertahankan struktur folder lama di Supabase.
-        if (!str_starts_with($path, 'storage/app/public/')) {
-            $path = 'storage/app/public/' . $path;
+        if ($driver === 's3') {
+            if (! str_starts_with($path, $prefix)) {
+                $path = $prefix.$path;
+            }
+        } elseif (str_starts_with($path, $prefix)) {
+            $path = substr($path, strlen($prefix));
         }
 
-        return Storage::disk(
-            config('filesystems.uploads_disk', 's3')
-        )->url($path);
+        return Storage::disk($disk)->url($path);
     }
 
     public function merk()
