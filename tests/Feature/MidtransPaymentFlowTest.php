@@ -239,6 +239,41 @@ class MidtransPaymentFlowTest extends TestCase
         ]);
     }
 
+    public function test_notification_uses_server_key_when_signature_key_is_missing(): void
+    {
+        $orderId = $this->createOrder(
+            'Pending',
+            'Diproses',
+            'Server Key Fallback Customer'
+        );
+        config()->set('services.midtrans.signature_key', null);
+        config()->set(
+            'services.midtrans.server_key',
+            'midtrans-test-server-key'
+        );
+
+        $notification = [
+            'order_id' => 'STEPUP-'.$orderId,
+            'status_code' => '200',
+            'gross_amount' => '100000',
+            'transaction_status' => 'settlement',
+            'signature_key' => hash(
+                'sha512',
+                'STEPUP-'.$orderId.'200100000'
+                .'midtrans-test-server-key'
+            ),
+        ];
+
+        $this->postJson(
+            route('midtrans.notification'),
+            $notification
+        )
+            ->assertOk()
+            ->assertJson([
+                'message' => 'Notifikasi berhasil diproses.',
+            ]);
+    }
+
     public function test_order_detail_keeps_payment_information_without_manual_status_check(): void
     {
         $orderId = $this->createOrder('Pending', 'Diproses', 'Payment Details Customer');

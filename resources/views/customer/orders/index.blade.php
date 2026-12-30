@@ -241,11 +241,28 @@
                             {{ $order->detailPesanan->count() }} jenis produk
                         </div>
 
-                        <a href="{{ route('account.orders.show', $order->id_pesanan) }}"
-                            class="btn-stepup">
-                            Lihat Detail
-                            <i class="bi bi-arrow-right ms-1"></i>
-                        </a>
+                        <div class="d-flex gap-2">
+                            @if (
+                                $order->metode_bayar !== 'cod' &&
+                                $order->status_bayar === 'Pending' &&
+                                $order->status_pengiriman === 'Diproses'
+                            )
+                                <form action="{{ route('checkout.pay', $order->id_pesanan) }}"
+                                    method="POST">
+                                    @csrf
+                                    <button type="submit" class="btn-stepup">
+                                        <i class="bi bi-credit-card me-1"></i>
+                                        Bayar Sekarang
+                                    </button>
+                                </form>
+                            @endif
+
+                            <a href="{{ route('account.orders.show', $order->id_pesanan) }}"
+                                class="btn-stepup">
+                                Lihat Detail
+                                <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        </div>
 
                     </div>
 

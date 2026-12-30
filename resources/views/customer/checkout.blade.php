@@ -85,6 +85,12 @@
                         </div>
                     @endif
 
+                    @if (session('error'))
+                        <div class="alert alert-danger small">
+                            {{ session('error') }}
+                        </div>
+                    @endif
+
                     @if ($errors->any())
                         <div class="alert alert-danger small">
                             <ul class="mb-0 ps-3">
@@ -95,7 +101,8 @@
                         </div>
                     @endif
 
-                    <form action="{{ route('checkout.customer.update') }}" method="POST">
+                    <form id="customer-details-form"
+                        action="{{ route('checkout.customer.update') }}" method="POST">
 
                         @csrf
 
@@ -123,7 +130,7 @@
                                 Nomor HP
                             </label>
 
-                            <input type="tel" name="no_hp"
+                            <input type="tel" id="checkout-phone" name="no_hp"
                                 class="form-control checkout-input @error('no_hp') is-invalid @enderror"
                                 value="{{ old('no_hp', $user->no_hp) }}" placeholder="Contoh: 081234567890" maxlength="15"
                                 required>
@@ -141,7 +148,7 @@
                                 Alamat Pengiriman
                             </label>
 
-                            <textarea name="alamat"
+                            <textarea id="checkout-address" name="alamat"
                                 class="form-control checkout-input @error('alamat') is-invalid @enderror" rows="4"
                                 placeholder="Masukkan alamat lengkap, nama jalan, nomor rumah, kelurahan, kecamatan, kota, dan kode pos"
                                 required>{{ old('alamat', $user->alamat) }}</textarea>
@@ -153,11 +160,7 @@
                             @enderror
                         </div>
 
-                        <!-- SAVE BUTTON -->
-                        <button type="submit" class="btn btn-dark px-4 py-2">
-                            <i class="bi bi-save me-1"></i>
-                            Simpan Data Pengiriman
-                        </button>
+                        <div id="customer-details-status" class="small" aria-live="polite"></div>
 
                     </form>
 
@@ -280,6 +283,7 @@
         </h5>
 
         <form
+            id="payment-method-form"
             action="{{ route('checkout.payment.update') }}"
             method="POST"
         >
@@ -379,12 +383,7 @@
                 </div>
             @enderror
 
-            <button
-                type="submit"
-                class="btn btn-outline-dark w-100 py-2 mb-4"
-            >
-                Simpan Metode Pembayaran
-            </button>
+            <div id="payment-method-status" class="small mb-4" aria-live="polite"></div>
 
         </form>
 
@@ -411,7 +410,7 @@
 
         <!-- TOMBOL BUAT PESANAN -->
         
-<form action="{{ route('checkout.place') }}" method="POST">
+<form id="place-order-form" action="{{ route('checkout.place') }}" method="POST">
     @csrf
 
     <button
@@ -437,3 +436,139 @@
     </div>
 
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const customerForm = document.getElementById('customer-details-form');
+        const phoneInput = document.getElementById('checkout-phone');
+        const addressInput = document.getElementById('checkout-address');
+        const customerStatus = document.getElementById('customer-details-status');
+        const paymentForm = document.getElementById('payment-method-form');
+        const paymentStatus = document.getElementById('payment-method-status');
+        const placeOrderForm = document.getElementById('place-order-form');
+        let customerSaveTimer;
+        let customerSaveRequest = null;
+
+        function setStatus(element, message, isError) {
+            element.textContent = message;
+            element.className = isError
+                ? 'small text-danger'
+                : 'small text-success';
+        }
+
+        async function saveCustomerDetails(showSuccess = true) {
+            if (customerSaveRequest) {
+                await customerSaveRequest;
+            }
+
+            const payload = new URLSearchParams({
+                no_hp: phoneInput.value,
+                alamat: addressInput.value,
+            });
+
+            setStatus(customerStatus, 'Menyimpan data pengiriman...', false);
+
+            customerSaveRequest = fetch(customerForm.action, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRF-TOKEN': customerForm.querySelector('input[name="_token"]').value,
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: payload,
+            }).then(async (response) => {
+                const data = await response.json();
+
+                if (!response.ok) {
+                    const messages = data.errors
+                        ? Object.values(data.errors).flat()
+                        : [data.message || 'Data pengiriman gagal disimpan.'];
+                    throw new Error(messages.join(' '));
+                }
+
+                if (showSuccess) {
+                    setStatus(customerStatus, data.message, false);
+                } else {
+                    customerStatus.textContent = '';
+                }
+
+                return true;
+            }).catch((error) => {
+                setStatus(customerStatus, error.message, true);
+                return false;
+            }).finally(() => {
+                customerSaveRequest = null;
+            });
+
+            return customerSaveRequest;
+        }
+
+        function scheduleCustomerSave() {
+            clearTimeout(customerSaveTimer);
+            customerSaveTimer = setTimeout(() => {
+                saveCustomerDetails(false);
+            }, 700);
+        }
+
+        phoneInput.addEventListener('input', scheduleCustomerSave);
+        addressInput.addEventListener('input', scheduleCustomerSave);
+        phoneInput.addEventListener('blur', () => {
+            clearTimeout(customerSaveTimer);
+            saveCustomerDetails();
+        });
+        addressInput.addEventListener('blur', () => {
+            clearTimeout(customerSaveTimer);
+            saveCustomerDetails();
+        });
+
+        customerForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            await saveCustomerDetails();
+        });
+
+        paymentForm.querySelectorAll('input[name="metode_bayar"]').forEach((radio) => {
+            radio.addEventListener('change', async function () {
+                const payload = new URLSearchParams({
+                    metode_bayar: radio.value,
+                });
+
+                setStatus(paymentStatus, 'Menyimpan metode pembayaran...', false);
+
+                try {
+                    const response = await fetch(paymentForm.action, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'X-CSRF-TOKEN': paymentForm.querySelector('input[name="_token"]').value,
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                        body: payload,
+                    });
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(data.message || 'Metode pembayaran gagal disimpan.');
+                    }
+
+                    setStatus(paymentStatus, data.message, false);
+                } catch (error) {
+                    setStatus(paymentStatus, error.message, true);
+                }
+            });
+        });
+
+        placeOrderForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+
+            const saved = await saveCustomerDetails(false);
+
+            if (saved) {
+                placeOrderForm.submit();
+            }
+        });
+    });
+</script>
+@endpush

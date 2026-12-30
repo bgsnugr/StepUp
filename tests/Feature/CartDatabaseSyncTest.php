@@ -125,4 +125,64 @@ class CartDatabaseSyncTest extends TestCase
             'stok' => 10,
         ]);
     }
+
+    public function test_checkout_saves_the_default_payment_method_to_session(): void
+    {
+        $customerId = DB::table('users')->insertGetId([
+            'nama' => 'Default Payment Customer',
+            'email' => 'default-payment@example.test',
+            'password' => 'password',
+            'no_hp' => '081234567891',
+            'alamat' => 'Jl. StepUp No. 2',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $customer = User::query()->findOrFail($customerId);
+
+        $this->actingAs($customer)
+            ->withSession([
+                'cart' => [[
+                    'product_id' => $this->product->id_produk,
+                    'price' => 100000,
+                    'quantity' => 1,
+                    'size' => '42',
+                    'color' => 'Hitam',
+                ]],
+            ])
+            ->get(route('checkout'))
+            ->assertOk()
+            ->assertSessionHas(
+                'checkout.metode_bayar',
+                'transfer_bank'
+            );
+    }
+
+    public function test_checkout_displays_server_error_flash(): void
+    {
+        $customerId = DB::table('users')->insertGetId([
+            'nama' => 'Checkout Error Customer',
+            'email' => 'checkout-error@example.test',
+            'password' => 'password',
+            'no_hp' => '081234567892',
+            'alamat' => 'Jl. StepUp No. 3',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $customer = User::query()->findOrFail($customerId);
+
+        $this->actingAs($customer)
+            ->withSession([
+                'cart' => [[
+                    'product_id' => $this->product->id_produk,
+                    'price' => 100000,
+                    'quantity' => 1,
+                    'size' => '42',
+                    'color' => 'Hitam',
+                ]],
+                'error' => 'Stok produk tidak mencukupi.',
+            ])
+            ->get(route('checkout'))
+            ->assertOk()
+            ->assertSee('Stok produk tidak mencukupi.');
+    }
 }

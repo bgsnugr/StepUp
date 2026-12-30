@@ -315,8 +315,23 @@
 
         </div>
 
-        {{-- TOMBOL KEMBALI --}}
-        <div class="mt-3">
+        {{-- TOMBOL PEMBAYARAN / KEMBALI --}}
+        <div class="mt-3 d-flex gap-2 flex-wrap">
+            @if (
+                $pesanan->metode_bayar !== 'cod' &&
+                $pesanan->status_bayar === 'Pending' &&
+                $pesanan->status_pengiriman === 'Diproses'
+            )
+                <form action="{{ route('checkout.pay', $pesanan->id_pesanan) }}"
+                    method="POST">
+                    @csrf
+                    <button type="submit" class="btn-stepup">
+                        <i class="bi bi-credit-card me-1"></i>
+                        Bayar Sekarang
+                    </button>
+                </form>
+            @endif
+
             <a href="{{ route('account.orders') }}" class="btn-stepup">
                 <i class="bi bi-arrow-left me-1"></i>
                 Kembali ke Riwayat Pesanan

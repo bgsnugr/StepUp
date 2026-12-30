@@ -42,9 +42,15 @@ class CheckoutController extends Controller
             }
         }
 
+        if (! $request->session()->has('checkout.metode_bayar')) {
+            $request->session()->put(
+                'checkout.metode_bayar',
+                'transfer_bank'
+            );
+        }
+
         $metodeBayar = $request->session()->get(
-            'checkout.metode_bayar',
-            'transfer_bank'
+            'checkout.metode_bayar'
         );
 
         $user = auth()->user();
@@ -125,6 +131,12 @@ class CheckoutController extends Controller
             throw ValidationException::withMessages($identityErrors);
         }
 
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Data pengiriman berhasil diperbarui.',
+            ]);
+        }
+
         return redirect()
             ->route('checkout')
             ->with('success', 'Data pengiriman berhasil diperbarui.');
@@ -149,6 +161,12 @@ class CheckoutController extends Controller
             'checkout.metode_bayar',
             $validated['metode_bayar']
         );
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Metode pembayaran berhasil dipilih.',
+            ]);
+        }
 
         return redirect()
             ->route('checkout')
@@ -643,7 +661,9 @@ class CheckoutController extends Controller
         $statusCode = (string) $statusCode;
         $grossAmount = (string) $grossAmount;
 
-        $signatureSecret = config('services.midtrans.signature_key');
+        $signatureSecret = config(
+            'services.midtrans.signature_key'
+        ) ?: config('services.midtrans.server_key');
 
         if (empty($signatureSecret)) {
             Log::error('Midtrans Server Key belum dikonfigurasi.');
