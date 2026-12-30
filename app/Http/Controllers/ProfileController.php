@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -123,10 +124,13 @@ class ProfileController extends Controller
         $fotoBaru = null;
 
         if ($request->hasFile('foto_profil')) {
+            $disk = config('filesystems.uploads_disk');
+            $directory = $this->profileUploadDirectory($disk);
+
             $fotoBaru = $request->file('foto_profil')
                 ->store(
-                    'profile',
-                    config('filesystems.uploads_disk')
+                    $directory,
+                    $disk
                 );
 
             $validated['foto_profil'] = $fotoBaru;
@@ -136,8 +140,17 @@ class ProfileController extends Controller
             $user->update($validated);
         } catch (UniqueConstraintViolationException $exception) {
             if ($fotoBaru !== null) {
-                Storage::disk(config('filesystems.uploads_disk'))
-                    ->delete($fotoBaru);
+                $disk = config('filesystems.uploads_disk');
+
+                if (! Storage::disk($disk)->delete($fotoBaru)) {
+                    Log::warning(
+                        'Unable to delete uploaded profile photo after update failure.',
+                        [
+                            'disk' => $disk,
+                            'path' => $fotoBaru,
+                        ]
+                    );
+                }
             }
 
             $identityErrors = CustomerIdentity::duplicateMessages(
@@ -153,14 +166,61 @@ class ProfileController extends Controller
         }
 
         if ($fotoBaru !== null && $fotoLama) {
-            Storage::disk(config('filesystems.uploads_disk'))
-                ->delete($fotoLama);
+            $disk = config('filesystems.uploads_disk');
+            $oldPath = $this->normalizeProfilePathForDisk(
+                $fotoLama,
+                $disk
+            );
+
+            if (! Storage::disk($disk)->delete($oldPath)) {
+                Log::warning(
+                    'Unable to delete replaced profile photo.',
+                    [
+                        'disk' => $disk,
+                        'path' => $oldPath,
+                    ]
+                );
+            }
         }
 
         return back()->with(
             'success',
             'Informasi profil berhasil diperbarui.'
         );
+    }
+
+    private function profileUploadDirectory(string $disk): string
+    {
+        $driver = config(
+            'filesystems.disks.'.$disk.'.driver',
+            'local'
+        );
+
+        return $driver === 's3'
+            ? 'storage/app/public/profile'
+            : 'profile';
+    }
+
+    private function normalizeProfilePathForDisk(
+        string $path,
+        string $disk
+    ): string {
+        $driver = config(
+            'filesystems.disks.'.$disk.'.driver',
+            'local'
+        );
+        $prefix = 'storage/app/public/';
+        $path = ltrim($path, '/');
+
+        if ($driver === 's3') {
+            return str_starts_with($path, $prefix)
+                ? $path
+                : $prefix.$path;
+        }
+
+        return str_starts_with($path, $prefix)
+            ? substr($path, strlen($prefix))
+            : $path;
     }
 
     /**

@@ -152,7 +152,7 @@
                     <div class="account-user">
                         <div class="account-avatar">
                             @if($user->foto_profil)
-                                <img src="{{ Storage::disk(config('filesystems.uploads_disk'))->url($user->foto_profil) }}" alt="Foto profil">
+                                <img src="{{ $user->foto_profil_url }}" alt="Foto profil">
                             @else
                                 <i class="bi bi-person"></i>
                             @endif
@@ -230,7 +230,7 @@
                                 <div class="col-12 text-center mb-2">
 
                                     @if($user->foto_profil)
-                                        <img src="{{ Storage::disk(config('filesystems.uploads_disk'))->url($user->foto_profil) }}"
+                                        <img src="{{ $user->foto_profil_url }}"
                                             class="profile-photo" alt="Foto profil">
                                     @else
                                         <div class="profile-photo d-inline-flex align-items-center justify-content-center">
