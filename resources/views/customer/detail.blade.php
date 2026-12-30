@@ -271,6 +271,10 @@
                     </div>
                 </div>
 
+            </div>
+        </div>
+    </div>
+
                 <script>
                     let selectedSize = null;
 
