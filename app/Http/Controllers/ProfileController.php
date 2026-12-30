@@ -122,12 +122,15 @@ class ProfileController extends Controller
 
         $fotoLama = $user->foto_profil;
         $fotoBaru = null;
+
+        // Diagnostik penerimaan file oleh server.
         Log::info('Profile photo upload diagnostic', [
             'has_file' => $request->hasFile('foto_profil'),
             'file_valid' => $request->file('foto_profil')?->isValid(),
             'content_length' => $request->server('CONTENT_LENGTH'),
             'disk' => config('filesystems.uploads_disk'),
         ]);
+
         if ($request->hasFile('foto_profil')) {
             $disk = config('filesystems.uploads_disk');
             $directory = $this->profileUploadDirectory($disk);
@@ -138,11 +141,26 @@ class ProfileController extends Controller
                     $disk
                 );
 
+            // Diagnostik hasil penyimpanan ke Supabase.
+            Log::info('Profile photo storage result', [
+                'stored' => $fotoBaru !== false && $fotoBaru !== null,
+                'path' => $fotoBaru,
+                'disk' => $disk,
+                'directory' => $directory,
+            ]);
+
             $validated['foto_profil'] = $fotoBaru;
         }
 
         try {
             $user->update($validated);
+
+            // Diagnostik hasil penyimpanan ke database.
+            Log::info('Profile photo database result', [
+                'user_id' => $user->getKey(),
+                'foto_profil' => $user->fresh()->foto_profil,
+            ]);
+
         } catch (UniqueConstraintViolationException $exception) {
             if ($fotoBaru !== null) {
                 $disk = config('filesystems.uploads_disk');
@@ -172,6 +190,7 @@ class ProfileController extends Controller
 
         if ($fotoBaru !== null && $fotoLama) {
             $disk = config('filesystems.uploads_disk');
+
             $oldPath = $this->normalizeProfilePathForDisk(
                 $fotoLama,
                 $disk
@@ -214,6 +233,7 @@ class ProfileController extends Controller
             'filesystems.disks.' . $disk . '.driver',
             'local'
         );
+
         $prefix = 'storage/app/public/';
         $path = ltrim($path, '/');
 
@@ -237,13 +257,11 @@ class ProfileController extends Controller
             'nama_penerima' => ['required', 'string', 'max:255'],
             'no_hp' => ['required', 'string', 'max:15'],
             'alamat_lengkap' => ['required', 'string'],
-
             'provinsi' => ['required', 'string', 'max:100'],
             'kota' => ['required', 'string', 'max:100'],
             'kecamatan' => ['required', 'string', 'max:100'],
             'desa' => ['required', 'string', 'max:100'],
             'kode_pos' => ['required', 'string', 'max:10'],
-
             'is_utama' => ['nullable', 'boolean'],
         ]);
 
@@ -293,13 +311,11 @@ class ProfileController extends Controller
             'nama_penerima' => ['required', 'string', 'max:255'],
             'no_hp' => ['required', 'string', 'max:15'],
             'alamat_lengkap' => ['required', 'string'],
-
             'provinsi' => ['required', 'string', 'max:100'],
             'kota' => ['required', 'string', 'max:100'],
             'kecamatan' => ['required', 'string', 'max:100'],
             'desa' => ['required', 'string', 'max:100'],
             'kode_pos' => ['required', 'string', 'max:10'],
-
             'is_utama' => ['nullable', 'boolean'],
         ]);
 
